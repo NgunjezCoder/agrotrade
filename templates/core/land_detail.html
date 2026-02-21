@@ -1,0 +1,269 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}{{ listing.title }} — AgroTrade Kenya{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'land_list' %}">Land</a></li>
+            <li class="breadcrumb-item active">{{ listing.title }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+
+        <!-- LEFT: IMAGES + MAP -->
+        <div class="col-lg-7">
+            <!-- MAIN IMAGE -->
+            <div class="land-detail-img-wrapper">
+                {% if listing.image1 %}
+                    <img src="{{ listing.image1.url }}" alt="{{ listing.title }}"
+                         id="main-product-image" class="land-detail-main-img">
+                {% else %}
+                    <div class="land-detail-placeholder">🏡</div>
+                {% endif %}
+                <span class="badge-listing-type badge-{{ listing.listing_type }} detail-type-badge">
+                    {% if listing.listing_type == 'sale' %}For Sale{% elif listing.listing_type == 'lease' %}For Lease{% else %}Sale or Lease{% endif %}
+                </span>
+            </div>
+
+            <!-- THUMBNAILS -->
+            {% if listing.image2 or listing.image3 %}
+            <div class="thumb-row mt-2">
+                {% if listing.image1 %}<img src="{{ listing.image1.url }}" class="product-thumb active-thumb" alt="Photo 1">{% endif %}
+                {% if listing.image2 %}<img src="{{ listing.image2.url }}" class="product-thumb" alt="Photo 2">{% endif %}
+                {% if listing.image3 %}<img src="{{ listing.image3.url }}" class="product-thumb" alt="Photo 3">{% endif %}
+            </div>
+            {% endif %}
+
+            <!-- MAP (if coordinates available) -->
+            {% if listing.latitude and listing.longitude %}
+            <div class="mt-4">
+                <h5 class="fw-700 mb-2" style="font-family:var(--font-display);">📍 Location on Map</h5>
+                <div id="land-map"></div>
+                <script id="land-map-data" type="application/json">
+                    [{"latitude": {{ listing.latitude }}, "longitude": {{ listing.longitude }},
+                      "title": "{{ listing.title }}", "price": "{{ listing.price }}",
+                      "size_acres": "{{ listing.size_acres }}", "listing_type": "{{ listing.listing_type }}",
+                      "county": "{{ listing.county }}", "slug": "{{ listing.slug }}"}]
+                </script>
+            </div>
+            {% endif %}
+
+            <!-- DESCRIPTION -->
+            <div class="land-description mt-4">
+                <h5 class="fw-700 mb-2" style="font-family:var(--font-display);">About This Land</h5>
+                <p style="font-size:15px;color:var(--gray-600);line-height:1.7;">{{ listing.description }}</p>
+            </div>
+        </div>
+
+        <!-- RIGHT: DETAILS + CONTACT -->
+        <div class="col-lg-5">
+
+            <!-- TITLE + PRICE -->
+            <h1 class="land-detail-title">{{ listing.title }}</h1>
+
+            <div class="land-price-box">
+                <div class="land-detail-price">
+                    KES {{ listing.price|floatformat:0 }}
+                    {% if listing.listing_type == 'lease' %}<span class="price-unit">/month</span>{% endif %}
+                </div>
+                {% if listing.price_negotiable %}
+                <div class="negotiable-notice">
+                    <i class="bi bi-chat-dots me-1"></i>Price is negotiable
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- KEY DETAILS -->
+            <div class="land-detail-specs">
+                <div class="spec-row">
+                    <div class="spec-item">
+                        <div class="spec-icon">📐</div>
+                        <div>
+                            <div class="spec-label">Size</div>
+                            <div class="spec-value">{{ listing.size_acres }} acres</div>
+                        </div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-icon">📍</div>
+                        <div>
+                            <div class="spec-label">County</div>
+                            <div class="spec-value">{{ listing.county }}</div>
+                        </div>
+                    </div>
+                    {% if listing.nearest_town %}
+                    <div class="spec-item">
+                        <div class="spec-icon">🏘️</div>
+                        <div>
+                            <div class="spec-label">Nearest Town</div>
+                            <div class="spec-value">{{ listing.nearest_town }}</div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div class="spec-item">
+                        <div class="spec-icon">🌱</div>
+                        <div>
+                            <div class="spec-label">Soil Type</div>
+                            <div class="spec-value">{{ listing.get_soil_type_display }}</div>
+                        </div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-icon">🚜</div>
+                        <div>
+                            <div class="spec-label">Best Use</div>
+                            <div class="spec-value">{{ listing.get_land_use_display }}</div>
+                        </div>
+                    </div>
+                    {% if listing.water_source %}
+                    <div class="spec-item">
+                        <div class="spec-icon">💧</div>
+                        <div>
+                            <div class="spec-label">Water Source</div>
+                            <div class="spec-value">{{ listing.water_source }}</div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- FEATURES -->
+            <div class="land-features-grid">
+                <div class="land-feature {% if listing.title_deed %}feature-yes{% else %}feature-no{% endif %}">
+                    {% if listing.title_deed %}✅{% else %}❌{% endif %} Title Deed
+                </div>
+                <div class="land-feature {% if listing.road_access %}feature-yes{% else %}feature-no{% endif %}">
+                    {% if listing.road_access %}✅{% else %}❌{% endif %} Road Access
+                </div>
+                <div class="land-feature {% if listing.electricity %}feature-yes{% else %}feature-no{% endif %}">
+                    {% if listing.electricity %}✅{% else %}❌{% endif %} Electricity
+                </div>
+                <div class="land-feature {% if listing.water_source %}feature-yes{% else %}feature-no{% endif %}">
+                    {% if listing.water_source %}✅{% else %}❌{% endif %} Water Source
+                </div>
+            </div>
+
+            <!-- OWNER CARD -->
+            <div class="farmer-contact-card mt-3">
+                <div class="farmer-contact-header">
+                    <a href="{{ listing.owner.get_absolute_url }}" class="farmer-contact-link">
+                        <div class="farmer-mini-avatar">
+                            {% if listing.owner.profile_photo %}
+                                <img src="{{ listing.owner.profile_photo.url }}" alt="{{ listing.owner.farm_name }}">
+                            {% else %}<span>👨‍🌾</span>{% endif %}
+                        </div>
+                        <div>
+                            <div class="farmer-contact-name">
+                                {{ listing.owner.farm_name }}
+                                {% if listing.owner.is_verified %}
+                                    <i class="bi bi-patch-check-fill text-verified ms-1"></i>
+                                {% endif %}
+                            </div>
+                            <div class="farmer-contact-location">
+                                <i class="bi bi-geo-alt-fill me-1"></i>{{ listing.owner.county }}
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <div class="farmer-contact-actions mt-3">
+                    <a href="{{ listing.owner.whatsapp_link }}" target="_blank" class="btn btn-whatsapp w-100 mb-2">
+                        <i class="bi bi-whatsapp me-2"></i>Chat on WhatsApp
+                    </a>
+                    <a href="tel:{{ listing.owner.phone }}" class="btn btn-phone w-100 mb-2">
+                        <i class="bi bi-telephone-fill me-2"></i>{{ listing.owner.phone }}
+                    </a>
+                    <a href="{{ listing.owner.get_absolute_url }}" class="btn btn-outline-secondary w-100 btn-sm">
+                        <i class="bi bi-shop me-1"></i>View All Their Listings
+                    </a>
+                </div>
+            </div>
+
+            <!-- INQUIRY FORM -->
+            <div class="inquiry-form-card mt-3">
+                <div class="inquiry-form-title"><i class="bi bi-envelope me-2"></i>Send an Inquiry</div>
+                <p class="small text-muted mb-3">The owner will contact you directly</p>
+                <form method="POST" class="form-agro">
+                    {% csrf_token %}
+                    <div class="mb-2"><label class="form-label">Your Name</label>{{ inquiry_form.buyer_name }}</div>
+                    <div class="mb-2"><label class="form-label">Phone Number</label>{{ inquiry_form.buyer_phone }}</div>
+                    <div class="mb-3"><label class="form-label">Message</label>{{ inquiry_form.message }}</div>
+                    <button type="submit" class="btn btn-primary-agro w-100">
+                        <i class="bi bi-send me-2"></i>Send Inquiry
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- RELATED LAND -->
+    {% if related %}
+    <section class="mt-5">
+        <h3 class="section-title mb-3">More Land in {{ listing.county }}</h3>
+        <div class="row g-3">
+            {% for item in related %}
+            <div class="col-12 col-md-4">
+                <a href="{{ item.get_absolute_url }}" class="land-card">
+                    <div class="land-card-img">
+                        {% if item.image1 %}<img src="{{ item.image1.url }}" alt="{{ item.title }}" loading="lazy">
+                        {% else %}<div class="listing-card-placeholder land-placeholder">🏡</div>{% endif %}
+                        <span class="badge-listing-type badge-{{ item.listing_type }}">
+                            {% if item.listing_type == 'sale' %}For Sale{% elif item.listing_type == 'lease' %}For Lease{% else %}Sale/Lease{% endif %}
+                        </span>
+                    </div>
+                    <div class="land-card-body">
+                        <div class="land-card-title">{{ item.title }}</div>
+                        <div class="land-card-meta">
+                            <span><i class="bi bi-rulers me-1"></i>{{ item.size_acres }} acres</span>
+                            <span><i class="bi bi-geo-alt-fill me-1"></i>{{ item.county }}</span>
+                        </div>
+                        <div class="land-card-price">KES {{ item.price|floatformat:0 }}</div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+</div>
+
+<style>
+.land-detail-img-wrapper { position: relative; border-radius: var(--radius-lg); overflow: hidden; height: 360px; border: 1.5px solid var(--gray-100); background: var(--soil-100); }
+.land-detail-main-img { width: 100%; height: 100%; object-fit: cover; }
+.land-detail-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 5rem; }
+.detail-type-badge { position: absolute; top: 12px; right: 12px; }
+.thumb-row { display: flex; gap: 8px; }
+.product-thumb { width: 80px; height: 60px; object-fit: cover; border-radius: var(--radius-sm); border: 2px solid transparent; cursor: pointer; transition: border-color 0.2s; }
+.product-thumb:hover { border-color: var(--green-400); }
+.active-thumb { border-color: var(--green-600) !important; }
+.land-detail-title { font-family: var(--font-display); font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 700; color: var(--green-900); line-height: 1.2; margin-bottom: 12px; }
+.land-price-box { background: var(--green-50); border: 2px solid var(--green-100); border-radius: var(--radius-md); padding: 16px; margin-bottom: 16px; }
+.land-detail-price { font-family: var(--font-display); font-size: 2rem; font-weight: 700; color: var(--green-700); line-height: 1.1; }
+.negotiable-notice { font-size: 13px; color: var(--green-600); margin-top: 6px; font-weight: 600; }
+.land-detail-specs { margin-bottom: 16px; }
+.spec-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.spec-item { display: flex; align-items: flex-start; gap: 8px; padding: 10px; background: var(--gray-50); border-radius: var(--radius-sm); border: 1px solid var(--gray-100); }
+.spec-icon { font-size: 1.1rem; flex-shrink: 0; }
+.spec-label { font-size: 11px; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.3px; }
+.spec-value { font-size: 13px; font-weight: 700; color: var(--gray-800); }
+.land-features-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+.land-feature { padding: 8px 12px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; text-align: center; }
+.feature-yes { background: var(--green-50); color: var(--green-700); border: 1px solid var(--green-200); }
+.feature-no { background: var(--gray-50); color: var(--gray-400); border: 1px solid var(--gray-200); }
+.farmer-contact-card { background: white; border: 1.5px solid var(--gray-100); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow-sm); }
+.farmer-contact-header { padding-bottom: 12px; border-bottom: 1px solid var(--gray-100); }
+.farmer-contact-link { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.farmer-mini-avatar { width: 48px; height: 48px; border-radius: 50%; background: var(--green-100); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; overflow: hidden; flex-shrink: 0; border: 2px solid var(--green-200); }
+.farmer-mini-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.farmer-contact-name { font-weight: 700; font-size: 14px; color: var(--gray-900); }
+.farmer-contact-location { font-size: 12px; color: var(--gray-500); margin-top: 2px; }
+.inquiry-form-card { background: white; border: 1.5px solid var(--green-100); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow-sm); }
+.inquiry-form-title { font-weight: 700; font-size: 15px; color: var(--green-900); margin-bottom: 2px; }
+.fw-700 { font-weight: 700; }
+</style>
+
+{% endblock %}

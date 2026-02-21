@@ -1,0 +1,303 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}{{ profile.farm_name }} — AgroTrade Kenya{% endblock %}
+
+{% block content %}
+
+<!-- ── FARM HEADER ─────────────────────────────── -->
+<section class="farm-profile-header">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-auto">
+                <div class="farm-avatar">
+                    {% if profile.profile_photo %}
+                        <img src="{{ profile.profile_photo.url }}" alt="{{ profile.farm_name }}">
+                    {% else %}
+                        <div class="farm-avatar-placeholder">👨‍🌾</div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col">
+                <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                    <h1 class="farm-name mb-0">{{ profile.farm_name }}</h1>
+                    {% if profile.is_verified %}
+                        <span class="verified-badge">
+                            <i class="bi bi-patch-check-fill me-1"></i>Verified Farmer
+                        </span>
+                    {% endif %}
+                </div>
+                <div class="farm-meta">
+                    <span><i class="bi bi-geo-alt-fill me-1 text-green"></i>
+                        {{ profile.county }}{% if profile.sub_county %}, {{ profile.sub_county }}{% endif %}
+                    </span>
+                    <span><i class="bi bi-box-seam me-1"></i>{{ total_listings }} active listing{{ total_listings|pluralize }}</span>
+                    <span><i class="bi bi-calendar3 me-1"></i>Member since {{ profile.created_at|date:"M Y" }}</span>
+                </div>
+                {% if profile.bio %}
+                <p class="farm-bio mt-2 mb-0">{{ profile.bio }}</p>
+                {% endif %}
+            </div>
+            <div class="col-md-auto">
+                <!-- CONTACT ACTIONS -->
+                <div class="farm-contact-actions">
+                    <a href="{{ profile.whatsapp_link }}" target="_blank" class="btn btn-whatsapp">
+                        <i class="bi bi-whatsapp"></i> WhatsApp
+                    </a>
+                    <a href="tel:{{ profile.phone }}" class="btn btn-phone mt-2">
+                        <i class="bi bi-telephone-fill"></i> {{ profile.phone }}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── SHARE STOREFRONT ────────────────────────── -->
+<div class="share-storefront-banner">
+    <div class="container">
+        <div class="d-flex align-items-center gap-3 flex-wrap">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-share-fill text-green"></i>
+                <span class="small fw-600">Share this farm page:</span>
+            </div>
+            <div class="share-url-display">
+                {{ request.build_absolute_uri }}
+            </div>
+            <button class="btn btn-sm btn-outline-green copy-url-btn"
+                    data-url="{{ request.build_absolute_uri }}">
+                <i class="bi bi-clipboard me-1"></i>Copy Link
+            </button>
+            <button class="btn btn-sm btn-whatsapp-share whatsapp-share-btn"
+                    data-url="{{ request.build_absolute_uri }}"
+                    data-text="Check out {{ profile.farm_name }} on AgroTrade Kenya! Fresh farm products available.">
+                <i class="bi bi-whatsapp me-1"></i>Share on WhatsApp
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ── FARM PHOTO ──────────────────────────────── -->
+{% if profile.farm_photo %}
+<div class="container mt-4">
+    <div class="farm-photo-banner">
+        <img src="{{ profile.farm_photo.url }}" alt="{{ profile.farm_name }} farm">
+    </div>
+</div>
+{% endif %}
+
+<!-- ── LISTINGS ────────────────────────────────── -->
+<div class="container py-4">
+
+    <!-- CROP LISTINGS -->
+    {% if crops %}
+    <section class="mb-5">
+        <div class="section-header d-flex justify-content-between align-items-center mb-3">
+            <h2 class="section-title mb-0">🌽 Crop Products</h2>
+            <span class="badge-count">{{ crops.count }}</span>
+        </div>
+        <div class="row g-3">
+            {% for item in crops %}
+            <div class="col-6 col-md-3">
+                <a href="{{ item.get_absolute_url }}" class="listing-card">
+                    <div class="listing-card-img">
+                        {% if item.image1 %}
+                            <img src="{{ item.image1.url }}" alt="{{ item.name }}" loading="lazy">
+                        {% else %}
+                            <div class="listing-card-placeholder">🌾</div>
+                        {% endif %}
+                        {% if item.bulk_available %}<span class="badge-bulk">Bulk Available</span>{% endif %}
+                        {% if item.is_organic %}<span class="badge-organic">Organic</span>{% endif %}
+                    </div>
+                    <div class="listing-card-body">
+                        <div class="listing-card-name">{{ item.name }}</div>
+                        <div class="listing-card-price">
+                            KES {{ item.price_per_unit }}<span class="price-unit">/{{ item.unit }}</span>
+                        </div>
+                        <div class="small text-muted">Available: {{ item.quantity_available }} {{ item.unit }}</div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- ANIMAL LISTINGS -->
+    {% if animals %}
+    <section class="mb-5">
+        <div class="section-header d-flex justify-content-between align-items-center mb-3">
+            <h2 class="section-title mb-0">🐄 Animal Products</h2>
+            <span class="badge-count">{{ animals.count }}</span>
+        </div>
+        <div class="row g-3">
+            {% for item in animals %}
+            <div class="col-6 col-md-3">
+                <a href="{{ item.get_absolute_url }}" class="listing-card">
+                    <div class="listing-card-img">
+                        {% if item.image1 %}
+                            <img src="{{ item.image1.url }}" alt="{{ item.name }}" loading="lazy">
+                        {% else %}
+                            <div class="listing-card-placeholder">🐄</div>
+                        {% endif %}
+                        {% if item.bulk_available %}<span class="badge-bulk">Bulk Available</span>{% endif %}
+                    </div>
+                    <div class="listing-card-body">
+                        <div class="listing-card-name">{{ item.name }}</div>
+                        <div class="listing-card-price">
+                            KES {{ item.price_per_unit }}<span class="price-unit">/{{ item.unit }}</span>
+                        </div>
+                        <div class="small text-muted">Available: {{ item.quantity_available }} {{ item.unit }}</div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- LAND LISTINGS -->
+    {% if land %}
+    <section class="mb-5">
+        <div class="section-header d-flex justify-content-between align-items-center mb-3">
+            <h2 class="section-title mb-0">🏡 Land Available</h2>
+            <span class="badge-count">{{ land.count }}</span>
+        </div>
+        <div class="row g-3">
+            {% for item in land %}
+            <div class="col-12 col-md-6">
+                <a href="{{ item.get_absolute_url }}" class="land-card">
+                    <div class="land-card-img">
+                        {% if item.image1 %}
+                            <img src="{{ item.image1.url }}" alt="{{ item.title }}" loading="lazy">
+                        {% else %}
+                            <div class="listing-card-placeholder land-placeholder">🏡</div>
+                        {% endif %}
+                        <span class="badge-listing-type badge-{{ item.listing_type }}">
+                            {% if item.listing_type == 'sale' %}For Sale{% elif item.listing_type == 'lease' %}For Lease{% else %}Sale/Lease{% endif %}
+                        </span>
+                    </div>
+                    <div class="land-card-body">
+                        <div class="land-card-title">{{ item.title }}</div>
+                        <div class="land-card-meta">
+                            <span><i class="bi bi-rulers me-1"></i>{{ item.size_acres }} acres</span>
+                            <span><i class="bi bi-geo-alt-fill me-1"></i>{{ item.county }}</span>
+                        </div>
+                        <div class="land-card-price">
+                            KES {{ item.price|floatformat:0 }}
+                            {% if item.listing_type == 'lease' %}<span class="price-unit">/month</span>{% endif %}
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- EMPTY STATE -->
+    {% if not crops and not animals and not land %}
+    <div class="empty-state text-center py-5">
+        <div class="empty-icon">🌱</div>
+        <h5>No listings yet</h5>
+        <p class="text-muted">This farmer hasn't posted any products yet. Check back soon!</p>
+    </div>
+    {% endif %}
+
+</div>
+
+<style>
+.farm-profile-header {
+    background: linear-gradient(135deg, var(--green-900), var(--green-700));
+    color: white;
+    padding: 40px 0;
+}
+.farm-avatar {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    border: 3px solid rgba(255,255,255,0.3);
+    overflow: hidden;
+    flex-shrink: 0;
+}
+.farm-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.farm-avatar-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    background: rgba(255,255,255,0.1);
+}
+.farm-name {
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 3vw, 2.2rem);
+    font-weight: 700;
+    color: white;
+}
+.farm-meta {
+    display: flex;
+    gap: 16px;
+    font-size: 14px;
+    color: rgba(255,255,255,0.75);
+    flex-wrap: wrap;
+    margin-top: 6px;
+}
+.farm-meta .text-green { color: var(--green-300); }
+.farm-bio { color: rgba(255,255,255,0.8); font-size: 14px; max-width: 500px; }
+.farm-contact-actions { display: flex; flex-direction: column; gap: 8px; }
+
+.share-storefront-banner {
+    background: var(--green-50);
+    border-bottom: 2px solid var(--green-100);
+    padding: 12px 0;
+}
+.share-url-display {
+    font-family: monospace;
+    font-size: 13px;
+    color: var(--green-700);
+    background: white;
+    border: 1px solid var(--green-200);
+    border-radius: 6px;
+    padding: 5px 10px;
+    max-width: 300px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.btn-outline-green {
+    border: 1.5px solid var(--green-400);
+    color: var(--green-700);
+    background: white;
+    font-weight: 600;
+    font-size: 13px;
+}
+.btn-outline-green:hover { background: var(--green-50); }
+.btn-whatsapp-share {
+    background: #25D366;
+    color: white;
+    border: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+.btn-whatsapp-share:hover { background: #128C7E; color: white; }
+
+.farm-photo-banner {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    height: 280px;
+}
+.farm-photo-banner img { width: 100%; height: 100%; object-fit: cover; }
+
+.badge-count {
+    background: var(--green-100);
+    color: var(--green-700);
+    padding: 4px 12px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 700;
+}
+.fw-600 { font-weight: 600; }
+</style>
+{% endblock %}

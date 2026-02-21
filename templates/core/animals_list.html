@@ -1,0 +1,204 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Animal Products — AgroTrade Kenya{% endblock %}
+
+{% block content %}
+
+<div class="page-header-agro py-4">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-2">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                <li class="breadcrumb-item active">Animal Products</li>
+            </ol>
+        </nav>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h1 class="page-title mb-1">🐄 Animal Products</h1>
+                <p class="page-subtitle mb-0">
+                    <strong>{{ total_count }}</strong> listings — dairy, eggs, meat, honey & more
+                    {% if selected_county %} in <strong>{{ selected_county }}</strong>{% endif %}
+                </p>
+            </div>
+            <a href="{% url 'register_farmer' %}" class="btn btn-list-now">
+                <i class="bi bi-plus-circle me-1"></i>List Your Products
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container py-4">
+    <div class="row g-4">
+
+        <!-- FILTERS SIDEBAR -->
+        <div class="col-lg-3">
+            <div class="filter-sidebar">
+                <form method="GET" action="{% url 'animals_list' %}">
+                    <div class="filter-title">
+                        <i class="bi bi-funnel me-2"></i>Filter Products
+                    </div>
+
+                    <div class="filter-section">
+                        <div class="filter-section-label">Category</div>
+                        <div class="d-flex flex-column gap-1">
+                            <a href="{% url 'animals_list' %}{% if selected_county %}?county={{ selected_county }}{% endif %}"
+                               class="filter-cat-link {% if not selected_category %}active{% endif %}">
+                                All Categories
+                            </a>
+                            {% for cat in categories %}
+                            <a href="?category={{ cat.slug }}{% if selected_county %}&county={{ selected_county }}{% endif %}"
+                               class="filter-cat-link {% if selected_category == cat.slug %}active{% endif %}">
+                                {{ cat.icon }} {{ cat.name }}
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="filter-section">
+                        <div class="filter-section-label">County</div>
+                        <select name="county" class="form-select form-select-sm filter-auto-submit">
+                            <option value="">All Counties</option>
+                            {% for val, label in counties %}
+                                <option value="{{ val }}" {% if selected_county == val %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+                    </div>
+
+                    <div class="filter-section">
+                        <div class="filter-section-label">Price Range (KES per unit)</div>
+                        <div class="row g-1">
+                            <div class="col-6">
+                                <input type="number" name="min_price" class="form-control form-control-sm"
+                                       placeholder="Min" min="0" value="{{ request.GET.min_price|default:'' }}">
+                            </div>
+                            <div class="col-6">
+                                <input type="number" name="max_price" class="form-control form-control-sm"
+                                       placeholder="Max" value="{{ request.GET.max_price|default:'' }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="filter-section">
+                        <div class="filter-section-label">Availability</div>
+                        <select name="availability" class="form-select form-select-sm filter-auto-submit">
+                            <option value="">Any</option>
+                            <option value="in_stock" {% if request.GET.availability == 'in_stock' %}selected{% endif %}>In Stock</option>
+                            <option value="pre_order" {% if request.GET.availability == 'pre_order' %}selected{% endif %}>Pre-Order</option>
+                            <option value="seasonal" {% if request.GET.availability == 'seasonal' %}selected{% endif %}>Seasonal</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-section">
+                        <div class="filter-section-label">Special</div>
+                        <div class="form-check">
+                            <input type="checkbox" name="bulk_only" id="bulk_only" value="1"
+                                   class="form-check-input" {% if request.GET.bulk_only %}checked{% endif %}>
+                            <label for="bulk_only" class="form-check-label small">📦 Bulk Available Only</label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary-agro w-100 mt-2">Apply Filters</button>
+                    <a href="{% url 'animals_list' %}" class="btn btn-outline-secondary btn-sm w-100 mt-2">Clear All</a>
+                </form>
+            </div>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div class="col-lg-9">
+
+            <!-- SORT BAR -->
+            <div class="sort-bar d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <span class="text-muted small">
+                    Showing <strong>{{ total_count }}</strong> listing{{ total_count|pluralize }}
+                </span>
+                <form method="GET" class="d-flex align-items-center gap-2">
+                    {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+                    {% if selected_county %}<input type="hidden" name="county" value="{{ selected_county }}">{% endif %}
+                    <label class="small text-muted mb-0">Sort:</label>
+                    <select name="sort" class="form-select form-select-sm filter-auto-submit" style="width:auto">
+                        <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest First</option>
+                        <option value="price_low" {% if sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+                        <option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+                        <option value="popular" {% if sort == 'popular' %}selected{% endif %}>Most Viewed</option>
+                    </select>
+                </form>
+            </div>
+
+            {% if listings %}
+            <div class="row g-3">
+                {% for item in listings %}
+                <div class="col-6 col-md-4 col-lg-3">
+                    <a href="{{ item.get_absolute_url }}" class="listing-card">
+                        <div class="listing-card-img">
+                            {% if item.image1 %}
+                                <img src="{{ item.image1.url }}" alt="{{ item.name }}" loading="lazy">
+                            {% else %}
+                                <div class="listing-card-placeholder">
+                                    {% if item.category %}{{ item.category.icon }}{% else %}🐄{% endif %}
+                                </div>
+                            {% endif %}
+                            {% if item.bulk_available %}
+                                <span class="badge-bulk">Bulk Available</span>
+                            {% endif %}
+                            {% if item.availability == 'out_of_stock' %}
+                                <div class="out-of-stock-overlay">Out of Stock</div>
+                            {% endif %}
+                        </div>
+                        <div class="listing-card-body">
+                            <div class="listing-card-category">
+                                {% if item.category %}{{ item.category.icon }} {{ item.category.name }}{% endif %}
+                            </div>
+                            <div class="listing-card-name">{{ item.name }}</div>
+                            <div class="listing-card-location">
+                                <i class="bi bi-geo-alt-fill"></i> {{ item.farmer.county }}
+                            </div>
+                            <div class="listing-card-price">
+                                KES {{ item.price_per_unit }}<span class="price-unit">/{{ item.unit }}</span>
+                            </div>
+                            <div class="listing-card-footer">
+                                <div class="listing-card-farmer">
+                                    {% if item.farmer.is_verified %}
+                                        <i class="bi bi-patch-check-fill text-verified"></i>
+                                    {% endif %}
+                                    {{ item.farmer.farm_name }}
+                                </div>
+                                <div class="listing-card-views">
+                                    <i class="bi bi-eye"></i> {{ item.views_count }}
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state text-center py-5">
+                <div class="empty-icon">🐓</div>
+                <h5>No animal product listings found</h5>
+                <p class="text-muted">Try adjusting your filters, or be the first to list in this category.</p>
+                <div class="d-flex gap-2 justify-content-center">
+                    <a href="{% url 'animals_list' %}" class="btn btn-outline-secondary">Clear Filters</a>
+                    <a href="{% url 'register_farmer' %}" class="btn btn-primary-agro">List Your Products</a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.page-header-agro { background: var(--green-50); border-bottom: 2px solid var(--green-100); }
+.page-title { font-family: var(--font-display); font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 700; color: var(--green-900); }
+.page-subtitle { color: var(--gray-500); font-size: 15px; }
+.filter-cat-link { display: block; padding: 7px 10px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; color: var(--gray-600); transition: all 0.15s; border: 1.5px solid transparent; }
+.filter-cat-link:hover { background: var(--green-50); color: var(--green-700); }
+.filter-cat-link.active { background: var(--green-100); color: var(--green-700); font-weight: 700; border-color: var(--green-200); }
+.listing-card-category { font-size: 11px; color: var(--gray-400); margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.3px; }
+.listing-card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+.listing-card-views { font-size: 11px; color: var(--gray-400); }
+.out-of-stock-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 13px; }
+</style>
+
+{% endblock %}

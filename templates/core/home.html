@@ -1,0 +1,490 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}AgroTrade — Kenya's Farm Marketplace | Buy Fresh, Sell Direct{% endblock %}
+
+{% block content %}
+
+<!-- ── HERO ───────────────────────────────────── -->
+<section class="hero-section">
+    <div class="hero-bg-pattern"></div>
+    <div class="container">
+        <div class="row align-items-center min-vh-hero">
+            <div class="col-lg-6">
+                <div class="hero-content">
+                    <div class="hero-badge mb-3">
+                        <span>🇰🇪</span> Kenya's Agricultural Marketplace
+                    </div>
+                    <h1 class="hero-title">
+                        Fresh From the
+                        <span class="hero-title-accent">Farm</span>
+                        <br>to Your Table
+                    </h1>
+                    <p class="hero-subtitle">
+                        Connect directly with Kenyan farmers. Buy fresh crops, animal products,
+                        and find agricultural land — no middlemen, fair prices.
+                    </p>
+
+                    <!-- Search Bar (Hero) -->
+                    <form class="hero-search-form" action="{% url 'search' %}" method="GET">
+                        <div class="hero-search-wrapper">
+                            <i class="bi bi-search hero-search-icon"></i>
+                            <input type="text" name="q" class="hero-search-input"
+                                   placeholder="Search tomatoes, milk, land in Nakuru...">
+                            <button type="submit" class="hero-search-btn">Search</button>
+                        </div>
+                        <div class="hero-quick-searches mt-2">
+                            <span class="quick-label">Popular:</span>
+                            <a href="{% url 'crops_list' %}?category=vegetables">Vegetables</a>
+                            <a href="{% url 'animals_list' %}?category=dairy">Milk</a>
+                            <a href="{% url 'crops_list' %}?category=cereals">Maize</a>
+                            <a href="{% url 'land_list' %}">Land</a>
+                        </div>
+                    </form>
+
+                    <div class="hero-ctas mt-4">
+                        <a href="{% url 'crops_list' %}" class="btn btn-hero-primary">
+                            <i class="bi bi-basket me-2"></i>Start Buying
+                        </a>
+                        <a href="{% url 'register_farmer' %}" class="btn btn-hero-secondary">
+                            <i class="bi bi-plus-circle me-2"></i>List Your Farm — It's Free
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6 d-none d-lg-block">
+                <div class="hero-illustration">
+                    <div class="hero-cards-float">
+                        <div class="float-card float-card-1">
+                            <span class="fc-icon">🌽</span>
+                            <div>
+                                <div class="fc-title">Fresh Maize</div>
+                                <div class="fc-sub">Uasin Gishu County</div>
+                            </div>
+                            <div class="fc-price">KES 35/kg</div>
+                        </div>
+                        <div class="float-card float-card-2">
+                            <span class="fc-icon">🥛</span>
+                            <div>
+                                <div class="fc-title">Fresh Milk</div>
+                                <div class="fc-sub">Nakuru County</div>
+                            </div>
+                            <div class="fc-price">KES 60/L</div>
+                        </div>
+                        <div class="float-card float-card-3">
+                            <span class="fc-icon">🏡</span>
+                            <div>
+                                <div class="fc-title">5-Acre Farm</div>
+                                <div class="fc-sub">Kiambu County</div>
+                            </div>
+                            <div class="fc-price">For Lease</div>
+                        </div>
+                        <div class="float-card float-card-4 verified-tag">
+                            <i class="bi bi-patch-check-fill me-1"></i>
+                            <span>Verified Farmer</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── STATS BAR ──────────────────────────────── -->
+<section class="stats-bar">
+    <div class="container">
+        <div class="row g-0">
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <div class="stat-number">{{ stats.total_farmers }}+</div>
+                    <div class="stat-label">Active Farmers</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <div class="stat-number">{{ stats.counties_covered }}/47</div>
+                    <div class="stat-label">Counties Covered</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <div class="stat-number">{{ stats.total_crops|add:stats.total_animals }}+</div>
+                    <div class="stat-label">Active Listings</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <div class="stat-number">{{ stats.new_this_week }}+</div>
+                    <div class="stat-label">New This Week</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── CATEGORY ICONS ─────────────────────────── -->
+<section class="categories-section py-5">
+    <div class="container">
+        <div class="section-header text-center mb-4">
+            <h2 class="section-title">Browse by Category</h2>
+            <p class="section-subtitle">What are you looking for today?</p>
+        </div>
+
+        <div class="row g-3 justify-content-center">
+            <!-- Main Categories -->
+            <div class="col-6 col-md-3 col-lg-2">
+                <a href="{% url 'crops_list' %}" class="category-card category-card-main">
+                    <div class="cat-icon">🌾</div>
+                    <div class="cat-name">Crops</div>
+                    <div class="cat-count">{{ stats.total_crops }} listings</div>
+                </a>
+            </div>
+            <div class="col-6 col-md-3 col-lg-2">
+                <a href="{% url 'animals_list' %}" class="category-card category-card-main">
+                    <div class="cat-icon">🐄</div>
+                    <div class="cat-name">Animal Products</div>
+                    <div class="cat-count">{{ stats.total_animals }} listings</div>
+                </a>
+            </div>
+            <div class="col-6 col-md-3 col-lg-2">
+                <a href="{% url 'land_list' %}" class="category-card category-card-main">
+                    <div class="cat-icon">🏡</div>
+                    <div class="cat-name">Land</div>
+                    <div class="cat-count">{{ stats.total_land }} listings</div>
+                </a>
+            </div>
+            <div class="col-6 col-md-3 col-lg-2">
+                <a href="{% url 'farmers_directory' %}" class="category-card category-card-main">
+                    <div class="cat-icon">👨‍🌾</div>
+                    <div class="cat-name">Farmers</div>
+                    <div class="cat-count">{{ stats.total_farmers }} profiles</div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Crop Sub-categories -->
+        {% if crop_categories %}
+        <div class="row g-2 mt-3 justify-content-center">
+            {% for cat in crop_categories %}
+            <div class="col-auto">
+                <a href="{% url 'crops_list' %}?category={{ cat.slug }}" class="subcategory-chip">
+                    {{ cat.icon }} {{ cat.name }}
+                    <span class="chip-count">{{ cat.listing_count }}</span>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- ── NEW THIS WEEK BANNER ───────────────────── -->
+{% if stats.new_this_week > 0 %}
+<div class="new-week-banner">
+    <div class="container">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <span class="new-badge-pulse"></span>
+                <span class="fw-600">🆕 {{ stats.new_this_week }} new listings this week!</span>
+                <span class="text-muted d-none d-md-inline">Fresh produce just added by farmers across Kenya</span>
+            </div>
+            <a href="{% url 'crops_list' %}" class="btn btn-sm btn-new-week">See New Listings →</a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- ── FEATURED CROPS ─────────────────────────── -->
+<section class="listings-section py-5">
+    <div class="container">
+        <div class="section-header d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="section-title mb-1">🌽 Fresh Crop Products</h2>
+                <p class="section-subtitle mb-0">Directly from farms across Kenya</p>
+            </div>
+            <a href="{% url 'crops_list' %}" class="btn btn-see-all">
+                See All Crops <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        {% if featured_crops %}
+        <div class="row g-3">
+            {% for item in featured_crops %}
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{{ item.get_absolute_url }}" class="listing-card">
+                    <div class="listing-card-img">
+                        {% if item.image1 %}
+                            <img src="{{ item.image1.url }}" alt="{{ item.name }}" loading="lazy">
+                        {% else %}
+                            <div class="listing-card-placeholder">🌾</div>
+                        {% endif %}
+                        {% if item.bulk_available %}
+                            <span class="badge-bulk">Bulk Available</span>
+                        {% endif %}
+                        {% if item.is_organic %}
+                            <span class="badge-organic">Organic</span>
+                        {% endif %}
+                    </div>
+                    <div class="listing-card-body">
+                        <div class="listing-card-name">{{ item.name }}</div>
+                        <div class="listing-card-location">
+                            <i class="bi bi-geo-alt-fill"></i> {{ item.farmer.county }}
+                        </div>
+                        <div class="listing-card-price">
+                            KES {{ item.price_per_unit }}<span class="price-unit">/{{ item.unit }}</span>
+                        </div>
+                        <div class="listing-card-farmer">
+                            {% if item.farmer.is_verified %}
+                                <i class="bi bi-patch-check-fill text-verified me-1"></i>
+                            {% endif %}
+                            {{ item.farmer.farm_name }}
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state text-center py-5">
+            <div class="empty-icon">🌱</div>
+            <h5>No listings yet</h5>
+            <p class="text-muted">Be the first to list your farm products!</p>
+            <a href="{% url 'register_farmer' %}" class="btn btn-primary-agro">List Now — It's Free</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- ── FEATURED ANIMALS ───────────────────────── -->
+<section class="listings-section py-4 bg-section-alt">
+    <div class="container">
+        <div class="section-header d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="section-title mb-1">🐄 Animal Products</h2>
+                <p class="section-subtitle mb-0">Dairy, eggs, meat and more</p>
+            </div>
+            <a href="{% url 'animals_list' %}" class="btn btn-see-all">
+                See All <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        {% if featured_animals %}
+        <div class="row g-3">
+            {% for item in featured_animals %}
+            <div class="col-6 col-md-3">
+                <a href="{{ item.get_absolute_url }}" class="listing-card">
+                    <div class="listing-card-img">
+                        {% if item.image1 %}
+                            <img src="{{ item.image1.url }}" alt="{{ item.name }}" loading="lazy">
+                        {% else %}
+                            <div class="listing-card-placeholder">🐄</div>
+                        {% endif %}
+                        {% if item.bulk_available %}
+                            <span class="badge-bulk">Bulk Available</span>
+                        {% endif %}
+                    </div>
+                    <div class="listing-card-body">
+                        <div class="listing-card-name">{{ item.name }}</div>
+                        <div class="listing-card-location">
+                            <i class="bi bi-geo-alt-fill"></i> {{ item.farmer.county }}
+                        </div>
+                        <div class="listing-card-price">
+                            KES {{ item.price_per_unit }}<span class="price-unit">/{{ item.unit }}</span>
+                        </div>
+                        <div class="listing-card-farmer">
+                            {% if item.farmer.is_verified %}
+                                <i class="bi bi-patch-check-fill text-verified me-1"></i>
+                            {% endif %}
+                            {{ item.farmer.farm_name }}
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state text-center py-4">
+            <div class="empty-icon">🐓</div>
+            <p class="text-muted">Animal product listings coming soon</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- ── LAND LISTINGS ──────────────────────────── -->
+<section class="listings-section py-5">
+    <div class="container">
+        <div class="section-header d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="section-title mb-1">🏡 Agricultural Land</h2>
+                <p class="section-subtitle mb-0">Land for sale and lease across Kenya</p>
+            </div>
+            <a href="{% url 'land_list' %}" class="btn btn-see-all">
+                See All Land <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        {% if featured_land %}
+        <div class="row g-3">
+            {% for item in featured_land %}
+            <div class="col-12 col-md-4">
+                <a href="{{ item.get_absolute_url }}" class="land-card">
+                    <div class="land-card-img">
+                        {% if item.image1 %}
+                            <img src="{{ item.image1.url }}" alt="{{ item.title }}" loading="lazy">
+                        {% else %}
+                            <div class="listing-card-placeholder land-placeholder">🏡</div>
+                        {% endif %}
+                        <span class="badge-listing-type badge-{{ item.listing_type }}">
+                            {% if item.listing_type == 'sale' %}For Sale
+                            {% elif item.listing_type == 'lease' %}For Lease
+                            {% else %}Sale / Lease{% endif %}
+                        </span>
+                    </div>
+                    <div class="land-card-body">
+                        <div class="land-card-title">{{ item.title }}</div>
+                        <div class="land-card-meta">
+                            <span><i class="bi bi-rulers me-1"></i>{{ item.size_acres }} acres</span>
+                            <span><i class="bi bi-geo-alt-fill me-1"></i>{{ item.county }}</span>
+                        </div>
+                        <div class="land-card-price">
+                            KES {{ item.price|floatformat:0 }}
+                            {% if item.listing_type == 'lease' %}<span class="price-unit">/month</span>{% endif %}
+                            {% if item.price_negotiable %}<span class="negotiable-tag">Negotiable</span>{% endif %}
+                        </div>
+                        <div class="land-card-features">
+                            {% if item.title_deed %}<span class="feature-tag">📄 Title Deed</span>{% endif %}
+                            {% if item.water_source %}<span class="feature-tag">💧 Water</span>{% endif %}
+                            {% if item.road_access %}<span class="feature-tag">🛣️ Road Access</span>{% endif %}
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state text-center py-4">
+            <div class="empty-icon">🌍</div>
+            <p class="text-muted">Be the first to list agricultural land</p>
+            <a href="{% url 'register_farmer' %}" class="btn btn-primary-agro">Post Land Listing</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- ── HOW IT WORKS ───────────────────────────── -->
+<section class="how-it-works py-5 bg-section-alt">
+    <div class="container">
+        <div class="section-header text-center mb-5">
+            <h2 class="section-title">How AgroTrade Works</h2>
+            <p class="section-subtitle">Simple. Direct. Honest.</p>
+        </div>
+
+        <div class="row g-4">
+            <!-- For Buyers -->
+            <div class="col-lg-6">
+                <div class="how-card how-card-buyer">
+                    <div class="how-card-header">
+                        <span class="how-card-role">For Buyers</span>
+                        <h3>Find Fresh Products</h3>
+                    </div>
+                    <div class="how-steps">
+                        <div class="how-step">
+                            <div class="step-num">1</div>
+                            <div class="step-content">
+                                <strong>Search & Browse</strong>
+                                <p>Search by product, location, or county. Filter by price, availability, or bulk options.</p>
+                            </div>
+                        </div>
+                        <div class="how-step">
+                            <div class="step-num">2</div>
+                            <div class="step-content">
+                                <strong>Find Your Farmer</strong>
+                                <p>View farmer profiles, see their products, verify their location and contact details.</p>
+                            </div>
+                        </div>
+                        <div class="how-step">
+                            <div class="step-num">3</div>
+                            <div class="step-content">
+                                <strong>Contact on WhatsApp</strong>
+                                <p>Reach farmers directly on WhatsApp or by phone. Agree on price, quantity, and delivery.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="{% url 'crops_list' %}" class="btn btn-how-start">
+                        Start Buying <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- For Farmers -->
+            <div class="col-lg-6">
+                <div class="how-card how-card-farmer">
+                    <div class="how-card-header">
+                        <span class="how-card-role">For Farmers & Sellers</span>
+                        <h3>Reach More Buyers</h3>
+                    </div>
+                    <div class="how-steps">
+                        <div class="how-step">
+                            <div class="step-num">1</div>
+                            <div class="step-content">
+                                <strong>Register Free</strong>
+                                <p>Create your farm profile in minutes. No technical skills needed. Works on any phone.</p>
+                            </div>
+                        </div>
+                        <div class="how-step">
+                            <div class="step-num">2</div>
+                            <div class="step-content">
+                                <strong>List Your Products</strong>
+                                <p>Add your crops, animal products, or land with photos and prices. You control everything.</p>
+                            </div>
+                        </div>
+                        <div class="how-step">
+                            <div class="step-num">3</div>
+                            <div class="step-content">
+                                <strong>Share Your Farm Page</strong>
+                                <p>Get your own farm URL. Share it on WhatsApp with your customers today — even before buyers find you on AgroTrade.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="{% url 'register_farmer' %}" class="btn btn-how-start-farmer">
+                        List Your Farm Free <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── TRUST / CTA SECTION ────────────────────── -->
+<section class="cta-section py-5">
+    <div class="container">
+        <div class="cta-card">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <h2 class="cta-title">Are you a farmer? Join AgroTrade today.</h2>
+                    <p class="cta-subtitle">
+                        Get your own farm storefront. Share it with your customers on WhatsApp.
+                        Reach buyers across Kenya. It's completely free.
+                    </p>
+                    <div class="cta-points">
+                        <span>✅ Free to list</span>
+                        <span>✅ Your own farm URL</span>
+                        <span>✅ All 47 counties</span>
+                        <span>✅ Works on any phone</span>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a href="{% url 'register_farmer' %}" class="btn btn-cta-main">
+                        Register Your Farm
+                        <i class="bi bi-arrow-right ms-2"></i>
+                    </a>
+                    <div class="cta-small-text mt-2">No credit card. No contracts. Just farming.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

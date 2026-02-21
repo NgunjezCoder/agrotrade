@@ -1,0 +1,61 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Login — AgroTrade Kenya{% endblock %}
+
+{% block content %}
+<div class="register-page">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-5 col-lg-4">
+                <div class="text-center mb-4">
+                    <div class="register-icon">🌱</div>
+                    <h1 class="register-title">Welcome Back</h1>
+                    <p class="register-subtitle">Log in to manage your farm listings</p>
+                </div>
+
+                {% if form.errors %}
+                <div class="alert alert-danger alert-agro mb-3">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Invalid username or password. Please try again.
+                </div>
+                {% endif %}
+
+                <div class="step-card">
+                    <form method="POST" class="form-agro">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ next }}">
+                        <div class="mb-3">
+                            <label class="form-label">Username</label>
+                            <input type="text" name="username" class="form-control"
+                                   placeholder="Your username" autofocus required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label">Password</label>
+                            <input type="password" name="password" class="form-control"
+                                   placeholder="Your password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary-agro w-100 py-3 fw-700">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Log In
+                        </button>
+                    </form>
+                </div>
+
+                <p class="text-center mt-3 text-muted small">
+                    Don't have an account?
+                    <a href="{% url 'register_farmer' %}" class="text-green-link">Register your farm free →</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.register-page { background: var(--green-50); min-height: 80vh; }
+.register-icon { font-size: 2.5rem; margin-bottom: 10px; }
+.register-title { font-family: var(--font-display); font-size: 1.8rem; font-weight: 700; color: var(--green-900); margin-bottom: 6px; }
+.register-subtitle { font-size: 15px; color: var(--gray-500); }
+.text-green-link { color: var(--green-600); font-weight: 600; }
+.fw-700 { font-weight: 700; }
+</style>
+{% endblock %}

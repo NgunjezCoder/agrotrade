@@ -1,0 +1,420 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}About AgroTrade — Kenya's Farm Marketplace{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="about-hero">
+    <div class="container">
+        <div class="row justify-content-center text-center">
+            <div class="col-lg-7">
+                <div class="about-hero-badge mb-3">Our Mission</div>
+                <h1 class="about-hero-title">
+                    Connecting Kenya's Farmers<br>
+                    Directly to <span class="hero-title-accent">Buyers</span>
+                </h1>
+                <p class="about-hero-subtitle">
+                    AgroTrade was built to remove the middlemen between Kenya's hardworking farmers and
+                    the buyers who need their products — from households in Nairobi to large enterprises
+                    buying in bulk. Direct connections. Fair prices. Real relationships.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- THE PROBLEM -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-6">
+                <div class="about-section-label">The Problem We're Solving</div>
+                <h2 class="about-section-title">Farmers earn less. Buyers pay more. Middlemen take the difference.</h2>
+                <p class="about-body-text">
+                    Across Kenya, farmers spend hours driving to markets, paying broker fees, and
+                    selling their produce at a fraction of the retail price. Buyers — from restaurants
+                    to households — pay inflated prices to intermediaries who add no value.
+                </p>
+                <p class="about-body-text">
+                    AgroTrade cuts through this by giving every farmer a free digital presence and
+                    connecting them directly to buyers via WhatsApp and phone — the tools Kenyans
+                    already use and trust.
+                </p>
+            </div>
+            <div class="col-lg-6">
+                <div class="problem-cards">
+                    <div class="problem-card problem-card-before">
+                        <div class="problem-card-label">❌ Before AgroTrade</div>
+                        <div class="problem-item">🚜 Farmer drives 40km to market</div>
+                        <div class="problem-item">💸 Broker takes 30–40% commission</div>
+                        <div class="problem-item">🕐 Hours wasted on phone calls finding buyers</div>
+                        <div class="problem-item">📉 Produce rots before it's sold</div>
+                    </div>
+                    <div class="problem-card problem-card-after">
+                        <div class="problem-card-label">✅ With AgroTrade</div>
+                        <div class="problem-item">📱 List products from your phone in minutes</div>
+                        <div class="problem-item">🔗 Share your farm page on WhatsApp</div>
+                        <div class="problem-item">💬 Buyers contact you directly</div>
+                        <div class="problem-item">💰 You negotiate the price. No commission.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- HOW IT WORKS - BUYERS -->
+<section class="how-section py-5 bg-section-alt">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="about-section-label">How It Works</div>
+            <h2 class="about-section-title">Simple for everyone</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="how-card how-card-buyer">
+                    <div class="how-card-header">
+                        <span class="how-card-role">For Buyers</span>
+                        <h3>Find fresh products in 3 steps</h3>
+                    </div>
+                    <div class="how-steps">
+                        <div class="how-step">
+                            <div class="step-num">1</div>
+                            <div class="step-content">
+                                <strong>Search or Browse</strong>
+                                <p>Search by product name, or browse by category and county. Filter by price, availability, and whether bulk quantities are available.</p>
+                            </div>
+                        </div>
+                        <div class="how-step">
+                            <div class="step-num">2</div>
+                            <div class="step-content">
+                                <strong>Find the Right Farmer</strong>
+                                <p>View farmer profiles with photos, location, products, and contact details. Verified farmers have a badge.</p>
+                            </div>
+                        </div>
+                        <div class="how-step">
+                            <div class="step-num">3</div>
+                            <div class="step-content">
+                                <strong>Contact on WhatsApp or Phone</strong>
+                                <p>Tap the WhatsApp button to chat directly with the farmer. Agree on quantity, price, and delivery arrangements.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="{% url 'crops_list' %}" class="btn btn-how-start">
+                        Start Browsing <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="how-card how-card-farmer">
+                    <div class="how-card-header">
+                        <span class="how-card-role">For Farmers</span>
+                        <h3>Reach buyers in 3 steps</h3>
+                    </div>
+                    <div class="how-steps">
+                        <div class="how-step">
+                            <div class="step-num">1</div>
+                            <div class="step-content">
+                                <strong>Register Free in Minutes</strong>
+                                <p>Create your farm profile with your name, county, phone number, and a photo of your farm. Works on any smartphone.</p>
+                            </div>
+                        </div>
+                        <div class="how-step">
+                            <div class="step-num">2</div>
+                            <div class="step-content">
+                                <strong>List Your Products</strong>
+                                <p>Add your crops, animal products, or land for lease/sale. Set your own prices. Upload photos. Update anytime.</p>
+                            </div>
+                        </div>
+                        <div class="how-step">
+                            <div class="step-num">3</div>
+                            <div class="step-content">
+                                <strong>Share Your Farm Page</strong>
+                                <p>You get a unique URL — like <code>agrotrade.co.ke/farm/your-farm</code>. Share it on WhatsApp with your existing customers today.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="{% url 'register_farmer' %}" class="btn btn-how-start-farmer">
+                        Register Free <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- WHAT WE OFFER -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="about-section-label">What You Can Find on AgroTrade</div>
+            <h2 class="about-section-title">All of Kenya's agriculture, in one place</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="offer-card">
+                    <div class="offer-icon">🌽</div>
+                    <h4>Crop Products</h4>
+                    <p>Vegetables, cereals, fruits, legumes, herbs, spices — from smallholder farms and large commercial operations across all 47 counties.</p>
+                    <a href="{% url 'crops_list' %}" class="offer-link">Browse Crops →</a>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="offer-card">
+                    <div class="offer-icon">🐄</div>
+                    <h4>Animal Products</h4>
+                    <p>Fresh milk, eggs, honey, poultry, beef, pork, and live animals. Both small daily quantities and large bulk orders.</p>
+                    <a href="{% url 'animals_list' %}" class="offer-link">Browse Animal Products →</a>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="offer-card">
+                    <div class="offer-icon">🏡</div>
+                    <h4>Agricultural Land</h4>
+                    <p>Land for sale and lease — crop farming, livestock, horticulture, and mixed use. With map view so you can see exactly where it is.</p>
+                    <a href="{% url 'land_list' %}" class="offer-link">Browse Land →</a>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="offer-card">
+                    <div class="offer-icon">👨‍🌾</div>
+                    <h4>Farmer Profiles</h4>
+                    <p>Browse verified farmer storefronts. See all their products in one place, check their location, and contact them directly.</p>
+                    <a href="{% url 'farmers_directory' %}" class="offer-link">Meet Farmers →</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FOR LARGE SCALE BUYERS -->
+<section class="py-5 bg-section-alt">
+    <div class="container">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-6">
+                <div class="about-section-label">For Large Scale Buyers</div>
+                <h2 class="about-section-title">Schools, restaurants, supermarkets & exporters</h2>
+                <p class="about-body-text">
+                    AgroTrade serves both household buyers and large enterprises. If you need
+                    regular, bulk supply of agricultural products, use our <strong>Bulk Available</strong>
+                    filter to find farmers who can meet your volume requirements.
+                </p>
+                <ul class="about-bullet-list">
+                    <li>Filter by "Bulk Available" to find large-supply farmers</li>
+                    <li>Contact farmers directly to negotiate contract pricing</li>
+                    <li>Browse multiple farmers in the same county for supply diversity</li>
+                    <li>Find land to lease for your own production</li>
+                </ul>
+                <a href="{% url 'crops_list' %}?bulk_only=1" class="btn btn-primary-agro mt-3">
+                    Find Bulk Suppliers
+                </a>
+            </div>
+            <div class="col-lg-6">
+                <div class="large-buyer-card">
+                    <div class="large-buyer-types">
+                        <div class="buyer-type">🏫 Schools & Institutions</div>
+                        <div class="buyer-type">🍽️ Restaurants & Hotels</div>
+                        <div class="buyer-type">🏪 Supermarkets & Shops</div>
+                        <div class="buyer-type">✈️ Exporters</div>
+                        <div class="buyer-type">🏭 Food Processors</div>
+                        <div class="buyer-type">🏥 Hospitals</div>
+                    </div>
+                    <div class="large-buyer-cta">
+                        Looking for a regular supplier?
+                        Use the <strong>Bulk Available</strong> filter when browsing.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section py-5">
+    <div class="container">
+        <div class="cta-card">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <h2 class="cta-title">Ready to join AgroTrade?</h2>
+                    <p class="cta-subtitle">
+                        Whether you're a farmer looking for buyers, or a buyer looking for fresh produce —
+                        AgroTrade is free to use and takes minutes to get started.
+                    </p>
+                    <div class="cta-points">
+                        <span>✅ Free forever</span>
+                        <span>✅ No middlemen</span>
+                        <span>✅ All 47 counties</span>
+                        <span>✅ Works on any phone</span>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a href="{% url 'register_farmer' %}" class="btn btn-cta-main d-block mb-2">
+                        Register as a Farmer
+                    </a>
+                    <a href="{% url 'crops_list' %}" class="btn btn-outline-light d-block">
+                        Start Buying
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.about-hero {
+    background: linear-gradient(135deg, var(--green-900), var(--green-700));
+    padding: 70px 0;
+    position: relative;
+    overflow: hidden;
+}
+.about-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 30% 50%, rgba(255,255,255,0.04), transparent 60%);
+}
+.about-hero-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.85);
+    padding: 5px 14px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    border: 1px solid rgba(255,255,255,0.2);
+}
+.about-hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 700;
+    color: white;
+    margin: 16px 0;
+    line-height: 1.2;
+    letter-spacing: -0.5px;
+}
+.about-hero-subtitle {
+    font-size: 16px;
+    color: rgba(255,255,255,0.75);
+    line-height: 1.7;
+    max-width: 560px;
+    margin: 0 auto;
+}
+.about-section-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--green-500);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+.about-section-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    font-weight: 700;
+    color: var(--green-900);
+    margin-bottom: 16px;
+    letter-spacing: -0.3px;
+}
+.about-body-text { font-size: 15px; color: var(--gray-600); line-height: 1.7; margin-bottom: 12px; }
+
+.problem-cards { display: flex; flex-direction: column; gap: 16px; }
+.problem-card {
+    border-radius: var(--radius-md);
+    padding: 20px;
+}
+.problem-card-before {
+    background: #fef2f2;
+    border: 1.5px solid #fecaca;
+}
+.problem-card-after {
+    background: var(--green-50);
+    border: 1.5px solid var(--green-200);
+}
+.problem-card-label {
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 12px;
+    color: var(--gray-800);
+}
+.problem-item {
+    font-size: 14px;
+    color: var(--gray-600);
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+.problem-item:last-child { border-bottom: none; }
+
+.offer-card {
+    background: white;
+    border: 1.5px solid var(--gray-100);
+    border-radius: var(--radius-lg);
+    padding: 28px 24px;
+    height: 100%;
+    transition: all 0.2s;
+    border-top: 4px solid var(--green-500);
+}
+.offer-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
+.offer-icon { font-size: 2.4rem; margin-bottom: 12px; }
+.offer-card h4 { font-weight: 700; color: var(--green-900); margin-bottom: 8px; }
+.offer-card p { font-size: 14px; color: var(--gray-500); line-height: 1.6; }
+.offer-link { color: var(--green-600); font-weight: 700; font-size: 14px; }
+.offer-link:hover { color: var(--green-700); }
+
+.about-bullet-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.about-bullet-list li {
+    padding: 6px 0;
+    padding-left: 24px;
+    position: relative;
+    font-size: 15px;
+    color: var(--gray-600);
+}
+.about-bullet-list li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: var(--green-500);
+    font-weight: 700;
+}
+
+.large-buyer-card {
+    background: white;
+    border: 1.5px solid var(--gray-100);
+    border-radius: var(--radius-xl);
+    padding: 28px;
+    box-shadow: var(--shadow-md);
+}
+.large-buyer-types {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+.buyer-type {
+    background: var(--green-50);
+    border: 1.5px solid var(--green-100);
+    color: var(--green-700);
+    padding: 8px 16px;
+    border-radius: 100px;
+    font-size: 14px;
+    font-weight: 600;
+}
+.large-buyer-cta {
+    background: var(--amber-50);
+    border: 1.5px solid var(--amber-200);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    font-size: 14px;
+    color: var(--amber-700);
+    line-height: 1.5;
+}
+</style>
+
+{% endblock %}

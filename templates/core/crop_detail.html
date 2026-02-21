@@ -1,0 +1,374 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}{{ listing.name }} — {{ listing.farmer.farm_name }} | AgroTrade{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <!-- BREADCRUMB -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'crops_list' %}">Crops</a></li>
+            {% if listing.category %}
+            <li class="breadcrumb-item">
+                <a href="{% url 'crops_list' %}?category={{ listing.category.slug }}">{{ listing.category.name }}</a>
+            </li>
+            {% endif %}
+            <li class="breadcrumb-item active">{{ listing.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+
+        <!-- LEFT: IMAGES -->
+        <div class="col-lg-5">
+            <div class="product-images">
+                <div class="main-image-wrapper">
+                    {% if listing.image1 %}
+                        <img src="{{ listing.image1.url }}" alt="{{ listing.name }}"
+                             id="main-product-image" class="main-product-img">
+                    {% else %}
+                        <div class="main-image-placeholder">
+                            {% if listing.category %}{{ listing.category.icon }}{% else %}🌾{% endif %}
+                        </div>
+                    {% endif %}
+                    {% if listing.is_organic %}
+                        <span class="detail-badge-organic">🌿 Organic</span>
+                    {% endif %}
+                </div>
+
+                <!-- THUMBNAIL ROW -->
+                {% if listing.image2 or listing.image3 %}
+                <div class="thumb-row mt-2">
+                    {% if listing.image1 %}
+                    <img src="{{ listing.image1.url }}" class="product-thumb active-thumb" alt="Photo 1">
+                    {% endif %}
+                    {% if listing.image2 %}
+                    <img src="{{ listing.image2.url }}" class="product-thumb" alt="Photo 2">
+                    {% endif %}
+                    {% if listing.image3 %}
+                    <img src="{{ listing.image3.url }}" class="product-thumb" alt="Photo 3">
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- RIGHT: PRODUCT INFO -->
+        <div class="col-lg-4">
+            <div class="product-info">
+
+                {% if listing.category %}
+                <div class="product-cat-label">
+                    {{ listing.category.icon }} {{ listing.category.name }}
+                </div>
+                {% endif %}
+
+                <h1 class="product-title">{{ listing.name }}</h1>
+
+                <!-- AVAILABILITY & TAGS -->
+                <div class="d-flex align-items-center gap-2 flex-wrap mb-3">
+                    <span class="avail-badge avail-{{ listing.availability }}">
+                        {% if listing.availability == 'in_stock' %}✅ In Stock
+                        {% elif listing.availability == 'pre_order' %}⏳ Pre-Order
+                        {% elif listing.availability == 'seasonal' %}🌱 Seasonal
+                        {% else %}❌ Out of Stock{% endif %}
+                    </span>
+                    {% if listing.bulk_available %}
+                        <span class="detail-tag-bulk">📦 Bulk Available</span>
+                    {% endif %}
+                    {% if listing.is_organic %}
+                        <span class="detail-tag-organic">🌿 Organic</span>
+                    {% endif %}
+                </div>
+
+                <!-- PRICE -->
+                <div class="product-price-box">
+                    <div class="product-price">
+                        KES {{ listing.price_per_unit }}
+                        <span class="product-price-unit">per {{ listing.unit }}</span>
+                    </div>
+                    <div class="product-qty-info">
+                        <span>Available: <strong>{{ listing.quantity_available }} {{ listing.unit }}</strong></span>
+                        <span>Min. Order: <strong>{{ listing.minimum_order }} {{ listing.unit }}</strong></span>
+                    </div>
+                    {% if listing.bulk_available and listing.bulk_minimum_kg %}
+                    <div class="bulk-info-box">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Bulk orders available from <strong>{{ listing.bulk_minimum_kg }} kg</strong>
+                        — contact farmer to negotiate bulk price
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- LOCATION & HARVEST -->
+                <div class="product-meta-list">
+                    <div class="meta-item">
+                        <i class="bi bi-geo-alt-fill meta-icon"></i>
+                        <div>
+                            <div class="meta-label">Location</div>
+                            <div class="meta-value">
+                                {{ listing.farmer.county }}
+                                {% if listing.farmer.sub_county %}, {{ listing.farmer.sub_county }}{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% if listing.harvest_date %}
+                    <div class="meta-item">
+                        <i class="bi bi-calendar3 meta-icon"></i>
+                        <div>
+                            <div class="meta-label">Harvest Date</div>
+                            <div class="meta-value">{{ listing.harvest_date|date:"d M Y" }}</div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div class="meta-item">
+                        <i class="bi bi-eye meta-icon"></i>
+                        <div>
+                            <div class="meta-label">Views</div>
+                            <div class="meta-value">{{ listing.views_count }} people viewed this</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DESCRIPTION -->
+                <div class="product-desc">
+                    <div class="product-desc-label">About this product</div>
+                    <p>{{ listing.description }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT: FARMER CONTACT + INQUIRY -->
+        <div class="col-lg-3">
+
+            <!-- FARMER CARD -->
+            <div class="farmer-contact-card">
+                <div class="farmer-contact-header">
+                    <a href="{{ listing.farmer.get_absolute_url }}" class="farmer-contact-link">
+                        <div class="farmer-mini-avatar">
+                            {% if listing.farmer.profile_photo %}
+                                <img src="{{ listing.farmer.profile_photo.url }}" alt="{{ listing.farmer.farm_name }}">
+                            {% else %}
+                                <span>👨‍🌾</span>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <div class="farmer-contact-name">
+                                {{ listing.farmer.farm_name }}
+                                {% if listing.farmer.is_verified %}
+                                    <i class="bi bi-patch-check-fill text-verified ms-1"></i>
+                                {% endif %}
+                            </div>
+                            <div class="farmer-contact-location">
+                                <i class="bi bi-geo-alt-fill me-1"></i>{{ listing.farmer.county }}
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="farmer-contact-actions mt-3">
+                    <a href="{{ listing.farmer.whatsapp_link }}" target="_blank"
+                       class="btn btn-whatsapp w-100 mb-2">
+                        <i class="bi bi-whatsapp me-2"></i>Chat on WhatsApp
+                    </a>
+                    <a href="tel:{{ listing.farmer.phone }}"
+                       class="btn btn-phone w-100 mb-2">
+                        <i class="bi bi-telephone-fill me-2"></i>{{ listing.farmer.phone }}
+                    </a>
+                    <a href="{{ listing.farmer.get_absolute_url }}"
+                       class="btn btn-outline-secondary w-100 btn-sm">
+                        <i class="bi bi-shop me-1"></i>View Farm Profile
+                    </a>
+                </div>
+            </div>
+
+            <!-- INQUIRY FORM -->
+            <div class="inquiry-form-card mt-3">
+                <div class="inquiry-form-title">
+                    <i class="bi bi-envelope me-2"></i>Send an Inquiry
+                </div>
+                <p class="small text-muted mb-3">The farmer will contact you directly</p>
+
+                <form method="POST" class="form-agro">
+                    {% csrf_token %}
+                    <div class="mb-2">
+                        <label class="form-label">Your Name</label>
+                        {{ inquiry_form.buyer_name }}
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Phone Number</label>
+                        {{ inquiry_form.buyer_phone }}
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Quantity Needed</label>
+                        {{ inquiry_form.quantity_needed }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Message</label>
+                        {{ inquiry_form.message }}
+                    </div>
+                    <button type="submit" class="btn btn-primary-agro w-100">
+                        <i class="bi bi-send me-2"></i>Send Inquiry
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- RELATED PRODUCTS -->
+    {% if related %}
+    <section class="mt-5">
+        <h3 class="section-title mb-3">
+            Similar Products
+            {% if listing.category %}in {{ listing.category.name }}{% endif %}
+        </h3>
+        <div class="row g-3">
+            {% for item in related %}
+            <div class="col-6 col-md-3">
+                <a href="{{ item.get_absolute_url }}" class="listing-card">
+                    <div class="listing-card-img">
+                        {% if item.image1 %}
+                            <img src="{{ item.image1.url }}" alt="{{ item.name }}" loading="lazy">
+                        {% else %}
+                            <div class="listing-card-placeholder">🌾</div>
+                        {% endif %}
+                    </div>
+                    <div class="listing-card-body">
+                        <div class="listing-card-name">{{ item.name }}</div>
+                        <div class="listing-card-location"><i class="bi bi-geo-alt-fill"></i> {{ item.farmer.county }}</div>
+                        <div class="listing-card-price">KES {{ item.price_per_unit }}<span class="price-unit">/{{ item.unit }}</span></div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+
+<style>
+.main-image-wrapper {
+    position: relative;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--green-50);
+    height: 340px;
+    border: 1.5px solid var(--gray-100);
+}
+.main-product-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
+.main-product-img:hover { transform: scale(1.03); }
+.main-image-placeholder {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 5rem;
+}
+.detail-badge-organic {
+    position: absolute; top: 12px; right: 12px;
+    background: var(--green-600); color: white;
+    padding: 5px 12px; border-radius: 100px;
+    font-size: 12px; font-weight: 700;
+}
+.thumb-row { display: flex; gap: 8px; }
+.product-thumb {
+    width: 72px; height: 56px; object-fit: cover;
+    border-radius: var(--radius-sm);
+    border: 2px solid transparent;
+    cursor: pointer; transition: border-color 0.2s;
+}
+.product-thumb:hover { border-color: var(--green-400); }
+.active-thumb { border-color: var(--green-600) !important; }
+
+.product-cat-label {
+    font-size: 12px; font-weight: 700; color: var(--green-600);
+    text-transform: uppercase; letter-spacing: 0.5px;
+    margin-bottom: 6px;
+}
+.product-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    font-weight: 700; color: var(--green-900);
+    line-height: 1.2; margin-bottom: 12px;
+}
+.avail-badge {
+    padding: 4px 12px; border-radius: 100px;
+    font-size: 12px; font-weight: 700;
+}
+.avail-in_stock { background: var(--green-100); color: var(--green-700); }
+.avail-pre_order { background: var(--amber-100); color: var(--amber-600); }
+.avail-seasonal { background: var(--soil-100); color: var(--soil-600); }
+.avail-out_of_stock { background: #fee2e2; color: #b91c1c; }
+.detail-tag-bulk {
+    background: var(--green-700); color: white;
+    padding: 3px 10px; border-radius: 100px;
+    font-size: 11px; font-weight: 700;
+}
+.detail-tag-organic {
+    background: var(--amber-100); color: var(--amber-600);
+    padding: 3px 10px; border-radius: 100px;
+    font-size: 11px; font-weight: 700;
+}
+.product-price-box {
+    background: var(--green-50); border: 2px solid var(--green-100);
+    border-radius: var(--radius-md); padding: 16px;
+    margin-bottom: 16px;
+}
+.product-price {
+    font-family: var(--font-display);
+    font-size: 2rem; font-weight: 700;
+    color: var(--green-700); line-height: 1.1;
+}
+.product-price-unit { font-size: 14px; font-weight: 400; color: var(--gray-500); }
+.product-qty-info {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    margin-top: 8px; font-size: 13px; color: var(--gray-600);
+}
+.bulk-info-box {
+    background: var(--amber-50); border: 1px solid var(--amber-200);
+    border-radius: var(--radius-sm); padding: 8px 12px;
+    font-size: 12px; color: var(--amber-700);
+    margin-top: 10px;
+}
+.product-meta-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.meta-item { display: flex; align-items: flex-start; gap: 10px; }
+.meta-icon { color: var(--green-500); font-size: 1rem; margin-top: 2px; flex-shrink: 0; }
+.meta-label { font-size: 11px; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.3px; }
+.meta-value { font-size: 14px; font-weight: 600; color: var(--gray-800); }
+.product-desc-label {
+    font-size: 12px; font-weight: 700; color: var(--gray-500);
+    text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;
+}
+.product-desc p { font-size: 14px; color: var(--gray-600); line-height: 1.7; }
+
+.farmer-contact-card {
+    background: white; border: 1.5px solid var(--gray-100);
+    border-radius: var(--radius-lg); padding: 20px;
+    box-shadow: var(--shadow-sm);
+}
+.farmer-contact-header { padding-bottom: 12px; border-bottom: 1px solid var(--gray-100); }
+.farmer-contact-link { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.farmer-mini-avatar {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: var(--green-100); display: flex;
+    align-items: center; justify-content: center;
+    font-size: 1.4rem; overflow: hidden; flex-shrink: 0;
+    border: 2px solid var(--green-200);
+}
+.farmer-mini-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.farmer-contact-name { font-weight: 700; font-size: 14px; color: var(--gray-900); }
+.farmer-contact-location { font-size: 12px; color: var(--gray-500); margin-top: 2px; }
+
+.inquiry-form-card {
+    background: white; border: 1.5px solid var(--green-100);
+    border-radius: var(--radius-lg); padding: 20px;
+    box-shadow: var(--shadow-sm);
+}
+.inquiry-form-title {
+    font-weight: 700; font-size: 15px; color: var(--green-900);
+    margin-bottom: 2px;
+}
+</style>
+
+{% endblock %}

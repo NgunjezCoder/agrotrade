@@ -1,0 +1,228 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Land for Sale & Lease — AgroTrade Kenya{% endblock %}
+
+{% block content %}
+<div class="page-header-agro py-4">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-2">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                <li class="breadcrumb-item active">Land Listings</li>
+            </ol>
+        </nav>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h1 class="page-title mb-1">🏡 Agricultural Land</h1>
+                <p class="page-subtitle mb-0">
+                    <strong>{{ total_count }}</strong> listings across Kenya
+                    {% if selected_county %} in <strong>{{ selected_county }}</strong>{% endif %}
+                </p>
+            </div>
+            <a href="{% url 'register_farmer' %}" class="btn btn-list-now">
+                <i class="bi bi-plus-circle me-1"></i> List Your Land
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container py-4">
+    <div class="row g-4">
+
+        <!-- FILTERS SIDEBAR -->
+        <div class="col-lg-3">
+            <div class="filter-sidebar">
+                <form method="GET" action="{% url 'land_list' %}">
+                    <div class="filter-title">
+                        <i class="bi bi-funnel me-2"></i>Filter Land
+                    </div>
+
+                    <div class="filter-section">
+                        <div class="filter-section-label">Listing Type</div>
+                        <select name="listing_type" class="form-select form-select-sm filter-auto-submit">
+                            <option value="">All Types</option>
+                            {% for val, label in listing_type_choices %}
+                                <option value="{{ val }}" {% if selected_type == val %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="filter-section">
+                        <div class="filter-section-label">County</div>
+                        <select name="county" class="form-select form-select-sm filter-auto-submit">
+                            <option value="">All Counties</option>
+                            {% for val, label in counties %}
+                                <option value="{{ val }}" {% if selected_county == val %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="filter-section">
+                        <div class="filter-section-label">Land Use</div>
+                        <select name="land_use" class="form-select form-select-sm filter-auto-submit">
+                            <option value="">Any Use</option>
+                            {% for val, label in land_use_choices %}
+                                <option value="{{ val }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="filter-section">
+                        <div class="filter-section-label">Size (Acres)</div>
+                        <div class="row g-1">
+                            <div class="col-6">
+                                <input type="number" name="min_size" class="form-control form-control-sm"
+                                       placeholder="Min" step="0.5" min="0"
+                                       value="{{ request.GET.min_size|default:'' }}">
+                            </div>
+                            <div class="col-6">
+                                <input type="number" name="max_size" class="form-control form-control-sm"
+                                       placeholder="Max" step="0.5"
+                                       value="{{ request.GET.max_size|default:'' }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="filter-section">
+                        <div class="filter-section-label">Price (KES)</div>
+                        <div class="row g-1">
+                            <div class="col-6">
+                                <input type="number" name="min_price" class="form-control form-control-sm"
+                                       placeholder="Min" value="{{ request.GET.min_price|default:'' }}">
+                            </div>
+                            <div class="col-6">
+                                <input type="number" name="max_price" class="form-control form-control-sm"
+                                       placeholder="Max" value="{{ request.GET.max_price|default:'' }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="filter-section">
+                        <div class="filter-section-label">Features</div>
+                        <div class="form-check mb-1">
+                            <input type="checkbox" name="has_water" id="has_water" class="form-check-input"
+                                   {% if request.GET.has_water %}checked{% endif %}>
+                            <label for="has_water" class="form-check-label small">💧 Water Source</label>
+                        </div>
+                        <div class="form-check mb-1">
+                            <input type="checkbox" name="has_title" id="has_title" class="form-check-input"
+                                   {% if request.GET.has_title %}checked{% endif %}>
+                            <label for="has_title" class="form-check-label small">📄 Title Deed</label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary-agro w-100 mt-2">Apply Filters</button>
+                    <a href="{% url 'land_list' %}" class="btn btn-outline-secondary btn-sm w-100 mt-2">Clear All</a>
+                </form>
+            </div>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div class="col-lg-9">
+
+            <!-- MAP VIEW -->
+            <div class="mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="fw-700 mb-0" style="font-family:var(--font-display);">
+                        🗺️ Land on Map
+                    </h5>
+                    <span class="text-muted small">
+                        {% with map_listings|length as map_count %}
+                            {{ map_count }} listing{{ map_count|pluralize }} with map coordinates
+                        {% endwith %}
+                    </span>
+                </div>
+                <div id="land-map"></div>
+                <!-- Pass data to JS -->
+                <script id="land-map-data" type="application/json">
+                    {{ map_listings|safe }}
+                </script>
+            </div>
+
+            <!-- SORT & COUNT BAR -->
+            <div class="sort-bar d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <span class="text-muted small">
+                    Showing <strong>{{ total_count }}</strong> land listings
+                </span>
+                <form method="GET" class="d-flex align-items-center gap-2">
+                    {% if selected_county %}<input type="hidden" name="county" value="{{ selected_county }}">{% endif %}
+                    {% if selected_type %}<input type="hidden" name="listing_type" value="{{ selected_type }}">{% endif %}
+                    <label class="small text-muted mb-0">Sort:</label>
+                    <select name="sort" class="form-select form-select-sm filter-auto-submit" style="width:auto">
+                        <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest First</option>
+                        <option value="price_low" {% if sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+                        <option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+                        <option value="size_large" {% if sort == 'size_large' %}selected{% endif %}>Largest First</option>
+                        <option value="size_small" {% if sort == 'size_small' %}selected{% endif %}>Smallest First</option>
+                    </select>
+                </form>
+            </div>
+
+            <!-- LISTINGS GRID -->
+            {% if listings %}
+            <div class="row g-3">
+                {% for item in listings %}
+                <div class="col-12 col-md-6">
+                    <a href="{{ item.get_absolute_url }}" class="land-card">
+                        <div class="land-card-img">
+                            {% if item.image1 %}
+                                <img src="{{ item.image1.url }}" alt="{{ item.title }}" loading="lazy">
+                            {% else %}
+                                <div class="listing-card-placeholder land-placeholder">🏡</div>
+                            {% endif %}
+                            <span class="badge-listing-type badge-{{ item.listing_type }}">
+                                {% if item.listing_type == 'sale' %}For Sale
+                                {% elif item.listing_type == 'lease' %}For Lease
+                                {% else %}Sale / Lease{% endif %}
+                            </span>
+                        </div>
+                        <div class="land-card-body">
+                            <div class="land-card-title">{{ item.title }}</div>
+                            <div class="land-card-meta">
+                                <span><i class="bi bi-rulers me-1"></i>{{ item.size_acres }} acres</span>
+                                <span><i class="bi bi-geo-alt-fill me-1"></i>{{ item.county }}</span>
+                                {% if item.nearest_town %}
+                                <span><i class="bi bi-building me-1"></i>Near {{ item.nearest_town }}</span>
+                                {% endif %}
+                            </div>
+                            <div class="land-card-price">
+                                KES {{ item.price|floatformat:0 }}
+                                {% if item.listing_type == 'lease' %}<span class="price-unit">/month</span>{% endif %}
+                                {% if item.price_negotiable %}<span class="negotiable-tag">Negotiable</span>{% endif %}
+                            </div>
+                            <div class="land-card-features">
+                                {% if item.title_deed %}<span class="feature-tag">📄 Title Deed</span>{% endif %}
+                                {% if item.water_source %}<span class="feature-tag">💧 Water</span>{% endif %}
+                                {% if item.road_access %}<span class="feature-tag">🛣️ Road Access</span>{% endif %}
+                                {% if item.electricity %}<span class="feature-tag">⚡ Electricity</span>{% endif %}
+                            </div>
+                            <div class="mt-2 d-flex justify-content-between align-items-center">
+                                <div class="small text-muted">
+                                    {% if item.owner.is_verified %}
+                                        <i class="bi bi-patch-check-fill text-verified me-1"></i>
+                                    {% endif %}
+                                    {{ item.owner.farm_name }}
+                                </div>
+                                <span class="small text-muted">
+                                    <i class="bi bi-eye me-1"></i>{{ item.views_count }} views
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state text-center py-5">
+                <div class="empty-icon">🌍</div>
+                <h5>No land listings found</h5>
+                <p class="text-muted">Try adjusting your filters or be the first to list land in this area.</p>
+                <a href="{% url 'register_farmer' %}" class="btn btn-primary-agro">Post Land Listing</a>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+{% endblock %}
